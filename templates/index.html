@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ansari Shuttering House - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class', // Enables manual dark mode toggle
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800 dark:text-slate-200 bg-[#f8fafc] dark:bg-slate-900 antialiased">
+
+    <header class="bg-gradient-to-r from-slate-900 to-indigo-900 text-white p-5 shadow-lg print:hidden sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/10 p-2 rounded-lg backdrop-blur-sm">
+                    <i class="fa-solid fa-building-shield text-2xl text-indigo-200"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">Ansari Shuttering House</h1>
+                    <p class="text-indigo-200 text-xs font-medium tracking-wide uppercase">Management System</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+    <button onclick="toggleTheme()" id="themeToggleBtn" class="text-xs bg-slate-800/50 text-indigo-100 border border-slate-600 py-1.5 px-3 rounded-full hover:bg-slate-700 transition-all cursor-pointer">
+        <i class="fa-solid fa-moon"></i> Dark
+    </button>
+    
+    <a href="/logout" class="text-xs bg-red-500/20 text-red-100 border border-red-400/50 py-1.5 px-4 rounded-full font-bold tracking-wide shadow-sm backdrop-blur-sm hover:bg-red-500 hover:text-white transition-all cursor-pointer">
+        <i class="fa-solid fa-power-off mr-1"></i> Logout
+    </a>
+</div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto mt-8 p-4">
+        
+        <div class="flex flex-wrap gap-1 mb-8 bg-white p-1.5 rounded-xl shadow-sm border border-slate-200 print:hidden">
+            <button onclick="switchTab('issue')" id="tab-issue" class="flex-1 py-2.5 px-4 rounded-lg border-b-0 bg-indigo-50 text-indigo-700 font-semibold transition-all duration-200">
+                <i class="fa-solid fa-truck-ramp-box mr-2"></i> Issue Items
+            </button>
+            <button onclick="switchTab('return')" id="tab-return" class="flex-1 py-2.5 px-4 rounded-lg text-slate-500 font-medium hover:bg-slate-50 hover:text-slate-700 transition-all duration-200">
+                <i class="fa-solid fa-arrow-right-arrow-left mr-2"></i> Return Items
+            </button>
+            <button onclick="switchTab('billing')" id="tab-billing" class="flex-1 py-2.5 px-4 rounded-lg text-slate-500 font-medium hover:bg-slate-50 hover:text-slate-700 transition-all duration-200">
+                <i class="fa-solid fa-file-invoice-dollar mr-2"></i> Final Bill
+            </button>
+            <button onclick="switchTab('settings')" id="tab-settings" class="flex-1 py-2.5 px-4 rounded-lg text-slate-500 font-medium hover:bg-slate-50 hover:text-slate-700 transition-all duration-200">
+                <i class="fa-solid fa-sliders mr-2"></i> Settings
+            </button>
+        </div>
+
+        <!-- SECTION 1: ISSUE ITEMS -->
+        <div id="section-issue" class="block">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 mb-6 transition-all hover:shadow-md">
+                <div class="mb-8 bg-gradient-to-r from-indigo-50 to-blue-50 p-5 rounded-xl border border-indigo-100/50">
+                    <label class="block text-sm font-bold text-indigo-900 mb-3"><i class="fa-solid fa-magnifying-glass mr-2 text-indigo-500"></i>Search Existing Customer</label>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="relative w-full md:w-1/3">
+                            <i class="fa-solid fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="searchIssueCustomer" onkeyup="filterIssueCustomers()" placeholder="Search name or phone..." class="w-full pl-10 border border-slate-300 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all bg-white shadow-sm">
+                        </div>
+                        <select id="issueCustomerSelect" onchange="autoFillCustomer()" class="w-full md:w-2/3 border border-slate-300 rounded-lg p-2.5 bg-white outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all shadow-sm font-medium">
+                            <option value="">-- ✨ Add as New Customer --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
+                    <h2 class="text-xl font-bold text-slate-800"><i class="fa-regular fa-address-card mr-2 text-indigo-500"></i>1. Customer Details</h2>
+                    <div class="flex items-center gap-3 bg-slate-50 p-2 rounded-lg border border-slate-200">
+                        <label class="text-sm font-semibold text-slate-600"><i class="fa-regular fa-calendar mr-1"></i> Issue Date:</label>
+                        <input type="date" id="issueDate" min="2020-01-01" max="2050-12-31" class="bg-transparent font-semibold text-indigo-700 outline-none cursor-pointer">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Customer Name *</label>
+                        <input type="text" id="customerName" placeholder="Enter full name" class="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Phone Number</label>
+                        <input type="tel" id="customerPhone" placeholder="Enter number (Optional)" class="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Village / City</label>
+                        <input type="text" id="customerVillage" placeholder="Location" class="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Other (Notes)</label>
+                        <input type="text" id="customerNotes" placeholder="Extra details..." class="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all shadow-sm">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 mb-6 transition-all hover:shadow-md">
+                <h2 class="text-xl font-bold text-slate-800 mb-6 border-b border-slate-100 pb-4"><i class="fa-solid fa-boxes-stacked mr-2 text-indigo-500"></i>2. Add Products</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6 items-end bg-slate-50 p-5 rounded-xl border border-slate-200">
+                    <div class="col-span-1">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Select Product</label>
+                        <select id="itemSelect" onchange="checkSizeRequirement()" class="w-full border border-slate-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-indigo-500 outline-none shadow-sm">
+                            <option value="">-- Choose an item --</option>
+                            <option value="Balli">Balli</option><option value="Gatar">Gatar</option><option value="Fantti">Fantti</option>
+                            <option value="Challi">Challi</option><option value="Badi Chadar">Badi Chadar</option><option value="Chotti Chadar">Chotti Chadar</option>
+                            <option value="Bamboo">Bamboo</option><option value="Dhurmatt">Dhurmatt</option><option value="Seedhi">Seedhi</option>
+                            <option value="Sandhli">Sandhli</option>
+                            <option value="Drum">Drum (Pani Wala)</option>
+                            <option value="Farma (9x9)">Farma (9x9)</option>
+                            <option value="Farma (16x9)">Farma (16x9)</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-span-1 hidden" id="sizeInputContainer">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Size (in ft)</label>
+                        <input type="number" id="sizeInput" placeholder="e.g. 15" class="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none shadow-sm">
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Quantity</label>
+                        <div class="flex gap-3">
+                            <input type="number" id="qtyInput" placeholder="Qty" class="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none shadow-sm">
+                            <button onclick="addItem()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg font-semibold shadow-md hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5"><i class="fa-solid fa-plus mr-1"></i> Add</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="itemsListContainer" class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm min-h-[120px] w-full">
+                    <div class="text-slate-400 text-sm text-center py-8 font-medium flex flex-col items-center justify-center gap-2">
+                        <i class="fa-solid fa-cart-flatbed text-3xl opacity-50"></i>Cart is empty. Add products above.
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-4">
+                <button onclick="clearAll()" class="px-6 py-3 border-2 border-slate-200 rounded-xl text-slate-600 font-semibold hover:bg-slate-50 hover:text-slate-800 transition-all duration-200"><i class="fa-solid fa-eraser mr-2"></i>Clear Form</button>
+                <button onclick="saveOrder()" class="px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5"><i class="fa-solid fa-check-double mr-2"></i>Save Final Order</button>
+            </div>
+        </div>
+
+        <!-- SECTION 2: RETURN ITEMS -->
+        <div id="section-return" class="hidden">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 mb-6 transition-all hover:shadow-md">
+                <h2 class="text-xl font-bold text-slate-800 mb-6 border-b border-slate-100 pb-4"><i class="fa-solid fa-users-viewfinder mr-2 text-indigo-500"></i>Select Active Customer</h2>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="relative w-full md:w-1/3">
+                        <i class="fa-solid fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="searchReturn" onkeyup="filterCustomers('searchReturn', 'activeCustomerSelect')" placeholder="Search by name..." class="w-full pl-10 border border-slate-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm bg-slate-50">
+                    </div>
+                    <select id="activeCustomerSelect" onchange="loadCustomerData()" class="w-full md:w-2/3 border border-slate-300 rounded-lg p-3 bg-white outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm font-medium text-slate-700">
+                        <option value="">-- Choose a Customer --</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="returnDetailsCard" class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 mb-6 hidden border-t-4 border-t-emerald-500">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-6 border-b border-slate-100 pb-4 gap-4">
+                    <h2 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-clipboard-list mr-2 text-emerald-600"></i>Return & Edit Items</h2>
+                    <div class="flex items-center gap-3 bg-emerald-50 text-emerald-800 p-2.5 rounded-lg border border-emerald-200 font-semibold">
+                        <i class="fa-regular fa-calendar-check"></i> Return Date:
+                        <input type="date" id="returnDate" min="2020-01-01" max="2050-12-31" class="bg-transparent outline-none cursor-pointer">
+                    </div>
+                </div>
+                <div id="returnItemsTableContainer" class="w-full overflow-x-auto mb-8"></div>
+                <div class="flex justify-end">
+                    <button onclick="processReturn()" class="px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5"><i class="fa-solid fa-file-arrow-down mr-2"></i>Update Database</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: BILLING -->
+        <div id="section-billing" class="hidden">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 mb-6 print:border-0 print:shadow-none print:p-0 transition-all hover:shadow-md">
+                <div class="print:hidden mb-8">
+                    <h2 class="text-xl font-bold text-slate-800 mb-6 border-b border-slate-100 pb-4"><i class="fa-solid fa-calculator mr-2 text-indigo-500"></i>Generate Final Invoice</h2>
+                    <div class="flex flex-col lg:flex-row gap-4 mb-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                        <div class="relative w-full lg:w-1/3">
+                            <i class="fa-solid fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="searchBilling" onkeyup="filterCustomers('searchBilling', 'billingCustomerSelect')" placeholder="Search name..." class="w-full pl-10 border border-slate-300 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500 bg-white shadow-sm">
+                        </div>
+                        <select id="billingCustomerSelect" onchange="generateBill()" class="w-full lg:w-1/3 border border-slate-300 rounded-lg p-2.5 bg-white outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm font-medium">
+                            <option value="">-- Select Customer --</option>
+                        </select>
+                        <div class="flex items-center gap-3 w-full lg:w-1/3 bg-indigo-50 px-4 py-2 rounded-lg border border-indigo-200">
+                            <label class="text-sm font-bold text-indigo-900 whitespace-nowrap"><i class="fa-solid fa-calendar-day mr-1"></i> Bill Till Date:</label>
+                            <input type="date" id="manualBillDate" min="2020-01-01" max="2050-12-31" onchange="generateBill()" class="w-full bg-transparent font-semibold text-indigo-700 outline-none cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="billReceiptCard" class="hidden border border-slate-300 shadow-lg p-10 rounded-xl bg-white print:border-0 print:shadow-none relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-slate-50 rounded-bl-full -z-10 print:hidden"></div>
+                    
+                    <div class="text-center mb-8 border-b-2 border-slate-800 pb-6 relative z-10">
+                        <h1 class="text-4xl font-extrabold text-slate-900 tracking-tight uppercase mb-1">Ansari Shuttering House</h1>
+                        <p class="text-slate-600 font-medium tracking-wide"><i class="fa-solid fa-phone mr-1"></i> Mobile: 7078811410</p>
+                        <div class="inline-block mt-4 bg-slate-800 text-white px-6 py-1.5 rounded-full">
+                            <h2 class="text-lg font-bold tracking-widest">FINAL RENT INVOICE</h2>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between mb-8 text-sm font-medium bg-slate-50 p-4 rounded-lg border border-slate-200">
+                        <div class="space-y-1">
+                            <p class="text-slate-500">Customer Details:</p>
+                            <p class="text-lg font-bold text-slate-800" id="billCustName"></p>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span class="text-slate-600"><i class="fa-solid fa-phone text-xs mr-1"></i></span>
+                                <input type="tel" id="billCustPhoneInput" placeholder="Enter phone no." class="bg-white border border-slate-300 rounded px-2 py-0.5 text-slate-800 font-bold outline-none focus:ring-2 focus:ring-indigo-400 w-40">
+                            </div>
+                        </div>
+                        <div class="text-right space-y-1">
+                            <p class="text-slate-500">Invoice Details:</p>
+                            <p class="text-slate-800"><strong>First Issue:</strong> <span id="billIssueDate"></span></p>
+                            <p class="text-slate-800"><strong>Billed Till:</strong> <span id="billTodayDate"></span></p>
+                        </div>
+                    </div>
+                    
+                    <div id="billTableContainer" class="w-full mb-8"></div>
+                    
+                    <div class="flex justify-end border-t border-slate-300 pt-6">
+                        <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-100 min-w-[300px] text-right shadow-sm">
+                            <p class="text-indigo-900 text-sm font-bold uppercase tracking-wider mb-1">Total Amount Payable</p>
+                            <h3 class="text-4xl font-black text-indigo-700">₹<span id="grandTotalAmount">0</span></h3>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-12 flex flex-wrap justify-between gap-4 print:hidden border-t border-slate-100 pt-8">
+                        <button onclick="deleteCustomer()" class="px-5 py-2.5 bg-red-50 text-red-600 border border-red-200 font-bold rounded-lg hover:bg-red-600 hover:text-white transition-all duration-200"><i class="fa-solid fa-trash-can mr-2"></i>Clear & Delete Account</button>
+                        
+                        <div class="flex gap-3">
+                            <!-- MASTER WHATSAPP PDF TRIGGER BUTTON -->
+                            <button onclick="sendWhatsAppPDFBill()" class="px-6 py-2.5 bg-emerald-600 text-white font-bold rounded-lg shadow-md hover:bg-emerald-700 hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5"><i class="fa-solid fa-file-pdf mr-2"></i>Send WhatsApp PDF Bill</button>
+                            <button onclick="window.print()" class="px-6 py-2.5 bg-slate-800 text-white font-bold rounded-lg shadow-md hover:bg-slate-700 hover:shadow-lg transition-all duration-200"><i class="fa-solid fa-print mr-2"></i>Print Invoice</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 4: SETTINGS -->
+        <div id="section-settings" class="hidden">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 transition-all hover:shadow-md">
+                <div class="mb-8 border-b border-slate-100 pb-4">
+                    <h2 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-tags mr-2 text-indigo-500"></i>Pricing Configuration</h2>
+                    <p class="text-sm text-slate-500 mt-1">Set the default daily rent rates (₹ per day) for all items. Fantti is calculated per 100 pcs.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="ratesContainer"></div>
+                <div class="mt-10 flex justify-end border-t border-slate-100 pt-6">
+                    <button onclick="saveRates()" class="px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5"><i class="fa-solid fa-floppy-disk mr-2"></i>Save Master Rates</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        let globalRates = {}; 
+        let currentOrderItems = [];
+        let activeCustomersData = []; 
+        let allCustomersList = []; 
+
+        window.onload = async function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('issueDate').value = today;
+            document.getElementById('returnDate').value = today;
+            document.getElementById('manualBillDate').value = today; 
+            
+            await fetchRates();
+            await fetchAllCustomersForIssue(); 
+        };
+
+        function formatName(name) {
+            if (!name) return '';
+            return name.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ');
+        }
+
+        async function fetchAllCustomersForIssue() {
+            try {
+                const response = await fetch('/api/all_customers');
+                allCustomersList = await response.json();
+                filterIssueCustomers();
+            } catch (error) { console.error(error); }
+        }
+
+        function filterIssueCustomers() {
+            const searchTerm = document.getElementById('searchIssueCustomer').value.toLowerCase();
+            let html = '<option value="">-- ✨ Add as New Customer --</option>';
+            allCustomersList.forEach(c => {
+                const formattedName = formatName(c.name);
+                if (c.name.toLowerCase().includes(searchTerm) || (c.phone && c.phone.includes(searchTerm))) {
+                    html += `<option value="${c.id}">${formattedName}</option>`;
+                }
+            });
+            document.getElementById('issueCustomerSelect').innerHTML = html;
+        }
+
+        function autoFillCustomer() {
+            const selectedId = document.getElementById('issueCustomerSelect').value;
+            if (selectedId) {
+                const customer = allCustomersList.find(c => c.id == selectedId);
+                document.getElementById('customerName').value = formatName(customer.name); 
+                document.getElementById('customerPhone').value = customer.phone || '';
+                document.getElementById('customerVillage').value = customer.village || '';
+                document.getElementById('customerNotes').value = customer.notes || '';
+            } else {
+                document.getElementById('customerName').value = '';
+                document.getElementById('customerPhone').value = '';
+                document.getElementById('customerVillage').value = '';
+                document.getElementById('customerNotes').value = '';
+            }
+        }
+
+        async function fetchRates() {
+            try {
+                const response = await fetch('/api/rates');
+                globalRates = await response.json();
+                renderRatesSettings();
+            } catch (error) { console.error(error); }
+        }
+
+        function renderRatesSettings() {
+            let html = '';
+            for (const [item, rate] of Object.entries(globalRates)) {
+                const extraLabel = item === 'Fantti' ? ' <span class="text-xs text-indigo-500 font-medium ml-1">(per 100 pcs)</span>' : '';
+                html += `
+                <div class="flex flex-col bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow group">
+                    <label class="font-bold text-slate-700 mb-2 group-hover:text-indigo-600 transition-colors">${item}${extraLabel}</label>
+                    <div class="flex items-center shadow-sm rounded-lg overflow-hidden border border-slate-300 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-200 transition-all">
+                        <span class="bg-slate-100 px-4 py-2.5 text-slate-500 font-bold border-r border-slate-300">₹</span>
+                        <input type="number" id="rate_${item.replace(' ', '')}" value="${rate}" class="w-full p-2.5 outline-none font-semibold text-slate-800">
+                    </div>
+                </div>`;
+            }
+            document.getElementById('ratesContainer').innerHTML = html;
+        }
+        
+        async function saveRates() {
+            for (const item in globalRates) { globalRates[item] = parseFloat(document.getElementById(`rate_${item.replace(' ', '')}`).value) || 0; }
+            try {
+                const response = await fetch('/api/update_rates', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(globalRates) });
+                const result = await response.json();
+                if (result.status === "success") alert("✅ " + result.message);
+            } catch (error) { alert("Server error!"); }
+        }
+
+        const sections = ['issue', 'return', 'billing', 'settings'];
+        function switchTab(targetTab) {
+            sections.forEach(sec => {
+                const isTarget = (sec === targetTab);
+                document.getElementById(`section-${sec}`).classList.toggle('hidden', !isTarget);
+                document.getElementById(`section-${sec}`).classList.toggle('block', isTarget);
+                const tabBtn = document.getElementById(`tab-${sec}`);
+                
+                if(isTarget) {
+                    tabBtn.classList.remove('text-slate-500', 'hover:bg-slate-50', 'hover:text-slate-700');
+                    tabBtn.classList.add('bg-indigo-50', 'text-indigo-700', 'font-semibold', 'shadow-sm');
+                } else {
+                    tabBtn.classList.add('text-slate-500', 'hover:bg-slate-50', 'hover:text-slate-700');
+                    tabBtn.classList.remove('bg-indigo-50', 'text-indigo-700', 'font-semibold', 'shadow-sm');
+                }
+            });
+            
+            if(targetTab === 'return' || targetTab === 'billing') { fetchActiveCustomers(); }
+            if(targetTab === 'issue') { fetchAllCustomersForIssue(); }
+        }
+
+        function filterCustomers(inputId, selectId) {
+            const searchTerm = document.getElementById(inputId).value.toLowerCase();
+            let html = '<option value="">-- Choose a Customer --</option>';
+            activeCustomersData.forEach(c => {
+                const formattedName = formatName(c.name);
+                if (c.name.toLowerCase().includes(searchTerm) || (c.phone && c.phone.includes(searchTerm))) {
+                    html += `<option value="${c.id}">${formattedName}</option>`;
+                }
+            });
+            document.getElementById(selectId).innerHTML = html;
+        }
+
+        async function fetchActiveCustomers() {
+            try {
+                const response = await fetch('/api/active_customers');
+                activeCustomersData = await response.json();
+                filterCustomers('searchReturn', 'activeCustomerSelect'); 
+                filterCustomers('searchBilling', 'billingCustomerSelect'); 
+            } catch (error) { console.error(error); }
+        }
+
+        function checkSizeRequirement() { const val = document.getElementById('itemSelect').value; ['Balli', 'Gatar', 'Sandhli'].includes(val) ? document.getElementById('sizeInputContainer').classList.remove('hidden') : document.getElementById('sizeInputContainer').classList.add('hidden'); }
+        
+        function addItem() {
+            const itemName = document.getElementById('itemSelect').value, size = document.getElementById('sizeInput').value, qty = document.getElementById('qtyInput').value;
+            if (!itemName) return alert("Select product!"); if (!qty || qty <= 0) return alert("Enter quantity!");
+            const needsSize = ['Balli', 'Gatar', 'Sandhli'].includes(itemName); if (needsSize && !size) return alert(`Size is required for ${itemName}!`);
+            currentOrderItems.push({ name: itemName, size: needsSize ? size : '-', qty: qty });
+            document.getElementById('itemSelect').value = ""; document.getElementById('sizeInput').value = ""; document.getElementById('qtyInput').value = ""; checkSizeRequirement(); renderItems();
+        }
+        
+        function renderItems() {
+            const container = document.getElementById('itemsListContainer');
+            if (currentOrderItems.length === 0) { 
+                container.innerHTML = `<div class="text-slate-400 text-sm text-center py-8 font-medium flex flex-col items-center justify-center gap-2"><i class="fa-solid fa-cart-flatbed text-3xl opacity-50"></i>Cart is empty. Add products above.</div>`; 
+                return; 
+            }
+            let html = `<table class="w-full text-left border-collapse"><thead><tr class="bg-slate-100 text-slate-600 uppercase text-xs font-bold tracking-wider"><th class="py-3 px-4">Product</th><th class="py-3 px-4">Size (ft)</th><th class="py-3 px-4">Quantity</th><th class="py-3 px-4 text-right">Action</th></tr></thead><tbody class="divide-y divide-slate-100">`;
+            currentOrderItems.forEach((item, index) => { 
+                html += `<tr class="hover:bg-slate-50 transition-colors"><td class="py-3 px-4 font-semibold text-slate-800">${item.name}</td><td class="py-3 px-4 text-slate-600">${item.size}</td><td class="py-3 px-4 font-bold text-indigo-600">${item.qty}</td><td class="py-3 px-4 text-right"><button onclick="removeItem(${index})" class="text-red-500 hover:text-red-700 hover:bg-red-50 p-2 rounded-md transition-colors"><i class="fa-solid fa-trash-can"></i></button></td></tr>`; 
+            });
+            container.innerHTML = html + `</tbody></table>`;
+        }
+        
+        function removeItem(index) { currentOrderItems.splice(index, 1); renderItems(); }
+        
+        function clearAll() { 
+            if(confirm("Clear form data?")) { 
+                document.getElementById('issueCustomerSelect').value = "";
+                autoFillCustomer(); 
+                document.getElementById('issueDate').value = new Date().toISOString().split('T')[0]; 
+                currentOrderItems = []; 
+                renderItems(); 
+            } 
+        }
+        
+        async function saveOrder() { 
+            const issueDate = document.getElementById('issueDate').value;
+            const issueYear = new Date(issueDate).getFullYear();
+            if (issueYear < 2020 || issueYear > 2050) return alert("⚠️ Invalid Year! Date check karein, saal galat type ho gaya hai.");
+
+            const customerName = formatName(document.getElementById('customerName').value.trim());
+            const customerPhone = document.getElementById('customerPhone').value.trim();
+            const existingCustomerId = document.getElementById('issueCustomerSelect').value; 
+            
+            if (!customerName) return alert("Customer Name is mandatory!"); if (currentOrderItems.length === 0) return alert("No items in order!");
+            
+            const orderData = { 
+                customerId: existingCustomerId, 
+                customerName, customerPhone, 
+                customerVillage: document.getElementById('customerVillage').value.trim(), 
+                customerNotes: document.getElementById('customerNotes').value.trim(), 
+                issueDate, items: currentOrderItems 
+            };
+
+            try {
+                const response = await fetch('/api/save_order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(orderData) });
+                const result = await response.json();
+                if (result.status === "success") { alert("✅ " + result.message); clearAll(); fetchAllCustomersForIssue(); } 
+                else alert("❌ Error: " + result.message);
+            } catch (error) { alert("Server error!"); }
+        }
+
+        let currentReturnItems = [];
+
+        async function loadCustomerData() {
+            const customerId = document.getElementById('activeCustomerSelect').value;
+            if(!customerId) { document.getElementById('returnDetailsCard').classList.add('hidden'); return; }
+            
+            const res = await fetch(`/api/customer_items/${customerId}`);
+            const data = await res.json();
+            currentReturnItems = data.items;
+
+            let html = `<table class="w-full text-left border-collapse bg-white shadow-sm rounded-lg overflow-hidden">
+                <thead><tr class="bg-slate-100 text-slate-600 uppercase text-xs font-bold tracking-wider"><th class="py-3 px-4">Product Details</th><th class="py-3 px-4 text-center">Issued</th><th class="py-3 px-4 text-center">Pending Now</th><th class="py-3 px-4 text-right">Return / Edit</th></tr></thead><tbody class="divide-y divide-slate-100">`;
+            
+            currentReturnItems.forEach((item, i) => { 
+                let historyHtml = '';
+                if (item.history && item.history.length > 0) {
+                    historyHtml = '<div class="mt-2 space-y-1">';
+                    item.history.forEach(h => {
+                        historyHtml += `<div class="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-1 rounded inline-flex items-center justify-between gap-3 border border-emerald-100 w-fit">
+                           <span><i class="fa-solid fa-check text-emerald-500"></i> Returned ${h.returned_qty} on ${formatDateText(h.return_date)}</span>
+                            <button onclick="undoReturn(${h.id})" class="text-red-500 hover:text-red-700 px-1 rounded hover:bg-red-100 transition-colors" title="Undo return"><i class="fa-solid fa-rotate-left"></i></button>
+                        </div>`;
+                    });
+                    historyHtml += '</div>';
+                }
+
+                let deleteActionHtml = '';
+                if (item.alreadyReturned === 0) {
+                    deleteActionHtml = `<button onclick="deleteIssuedItem(${item.id})" class="ml-2 text-red-400 hover:text-red-600 transition-colors" title="Delete issue item"><i class="fa-solid fa-trash-can"></i></button>`;
+                }
+
+                let returnActionHtml = '';
+                if (item.pending > 0) {
+                    returnActionHtml = `<input type="number" id="returnQty_${i}" data-item-id="${item.id}" max="${item.pending}" placeholder="0" class="w-24 border border-slate-300 rounded-lg p-2 text-center focus:ring-2 focus:ring-emerald-500 outline-none font-semibold text-slate-700 shadow-inner">`;
+                } else {
+                    returnActionHtml = `<span class="text-emerald-600 font-bold text-sm bg-emerald-50 border border-emerald-200 px-4 py-1.5 rounded-full inline-block shadow-sm"><i class="fa-solid fa-check-double mr-1"></i> Cleared</span>`;
+                }
+
+                html += `<tr class="hover:bg-slate-50 transition-colors align-top">
+                            <td class="py-4 px-4">
+                                <div class="font-bold text-slate-800 text-[15px]">${item.name} <span class="text-xs font-medium text-slate-500 ml-1">(${item.size !== '-' ? item.size + 'ft' : 'No Size'})</span> ${deleteActionHtml}</div>
+                                <div class="text-xs font-medium text-indigo-500 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>Issued: ${formatDateText(item.issue_date)}</div>
+                                ${historyHtml}
+                            </td>
+                            <td class="py-4 px-4 text-center align-middle font-semibold text-slate-600">${item.total}</td>
+                            <td class="py-4 px-4 text-center align-middle"><span class="bg-blue-50 text-blue-700 font-bold px-3 py-1 rounded-md border border-blue-200">${item.pending}</span></td>
+                            <td class="py-4 px-4 text-right align-middle">${returnActionHtml}</td>
+                        </tr>`; 
+            });
+            
+            if (currentReturnItems.length === 0) {
+                 html += `<tr><td colspan="4" class="py-6 text-center text-slate-500 font-medium"><i class="fa-solid fa-face-smile text-2xl mb-2 text-indigo-200 block"></i> No pending items!</td></tr>`;
+            }
+            document.getElementById('returnItemsTableContainer').innerHTML = html + `</tbody></table>`;
+            document.getElementById('returnDetailsCard').classList.remove('hidden');
+        }
+
+        async function processReturn() { 
+            const customerId = document.getElementById('activeCustomerSelect').value;
+            const returnDate = document.getElementById('returnDate').value; 
+            if (!customerId) return;
+            if (!returnDate) return alert("Return date select karein!");
+
+            const returnYear = new Date(returnDate).getFullYear();
+            if (returnYear < 2020 || returnYear > 2050) return alert("⚠️ Invalid Year! Date check karein.");
+
+            let itemsToReturn = [];
+            let errorFound = false;
+
+            currentReturnItems.forEach((item, i) => {
+                const returnInput = document.getElementById(`returnQty_${i}`);
+                if (returnInput) {
+                    const returnQty = parseInt(returnInput.value) || 0;
+                    const maxQty = parseInt(returnInput.max);
+                    const itemId = returnInput.getAttribute('data-item-id');
+
+                    if (returnQty > 0) {
+                        if (returnQty > maxQty) {
+                            alert(`Error: You cannot return more than the pending quantity for ${item.name}!`);
+                            errorFound = true;
+                        } else {
+                            itemsToReturn.push({ id: itemId, return_qty: returnQty });
+                        }
+                    }
+                }
+            });
+
+            if (errorFound) return;
+            if (itemsToReturn.length === 0) return alert("No return quantity entered!");
+
+            try {
+                const response = await fetch('/api/process_return', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ customer_id: customerId, return_date: returnDate, items: itemsToReturn })
+                });
+                const result = await response.json();
+                if (result.status === "success") { alert("✅ " + result.message); loadCustomerData(); } 
+                else alert("❌ Error: " + result.message);
+            } catch (error) { alert("Server error!"); }
+        }
+
+        async function undoReturn(historyId) {
+            if(!confirm("Are you sure you want to UNDO this return?")) return;
+            try {
+                const response = await fetch(`/api/undo_return/${historyId}`, { method: 'POST' });
+                const result = await response.json();
+                if(result.status === 'success') loadCustomerData(); 
+                else alert("❌ Error: " + result.message);
+            } catch(e) { alert("Server error!"); }
+        }
+
+        async function deleteIssuedItem(itemId) {
+            if(!confirm("Are you sure you want to completely DELETE this issued item?")) return;
+            try {
+                const response = await fetch(`/api/delete_issued_item/${itemId}`, { method: 'DELETE' });
+                const result = await response.json();
+                if(result.status === 'success') loadCustomerData(); 
+                else alert("❌ Error: " + result.message);
+            } catch(e) { alert("Server error!"); }
+        }
+
+async function generateBill() {
+    const customerId = document.getElementById('billingCustomerSelect').value;
+    const receiptCard = document.getElementById('billReceiptCard');
+    if(!customerId) { receiptCard.classList.add('hidden'); return; }
+
+    const manualBillDate = document.getElementById('manualBillDate').value;
+    if (!manualBillDate) return alert("Please select a Bill Till Date!");
+
+    const billYear = new Date(manualBillDate).getFullYear();
+    if (billYear < 2020 || billYear > 2050) return alert("⚠️ Invalid Year! Date check karein.");
+
+    const res = await fetch(`/api/customer_items/${customerId}`);
+    const data = await res.json();
+    const customer = data.customer;
+    let items = data.items;
+
+    // 1. Sort items alphabetically
+    items.sort((a, b) => a.name.localeCompare(b.name));
+
+    // 2. Calculate Summary Data & Earliest Issue Date
+    let productSummary = {};
+    let firstIssueDateStr = "";
+
+    items.forEach(item => {
+        if (!productSummary[item.name]) {
+            productSummary[item.name] = { issued: 0, pending: 0 };
+        }
+        productSummary[item.name].issued += parseInt(item.total) || 0;
+        productSummary[item.name].pending += parseInt(item.pending) || 0;
+
+        // Earliest issue date nikalne ke liye
+        if (firstIssueDateStr === "" || new Date(item.issue_date) < new Date(firstIssueDateStr)) {
+            firstIssueDateStr = item.issue_date;
+        }
+    });
+
+    // 3. Top Bill Details Update (Yahan First Issue bhi fix kiya hai)
+    document.getElementById('billCustName').innerText = formatName(customer.name);
+    document.getElementById('billCustPhoneInput').value = customer.phone && customer.phone !== 'N/A' ? customer.phone : '';
+    
+    // NAYA: Dates ko format karke top section mein daalna
+    document.getElementById('billTodayDate').innerText = formatDateText(manualBillDate); 
+    document.getElementById('billIssueDate').innerText = firstIssueDateStr ? formatDateText(firstIssueDateStr) : '-';
+
+    let html = `<table class="w-full text-left border-collapse border border-slate-300 rounded-lg overflow-hidden">
+        <thead><tr class="bg-slate-100 text-slate-700 text-sm"><th class="p-3 border border-slate-300 font-bold">Item Details</th><th class="p-3 border border-slate-300 text-center font-bold">Qty</th><th class="p-3 border border-slate-300 text-center font-bold">Days</th><th class="p-3 border border-slate-300 text-center font-bold">Rate/Day</th><th class="p-3 border border-slate-300 text-right font-bold">Amount (₹)</th></tr></thead>
+        <tbody>`;
+    
+    let grandTotal = 0;
+    let lastRenderedItemName = ""; 
+
+    items.forEach(item => {
+        const itemRate = globalRates[item.name] || 0;
+        const issueD = new Date(item.issue_date);
+        
+        // Date ko pehle hi format kar liya table mein use karne ke liye
+        const formattedIssueDate = formatDateText(item.issue_date);
+        
+        if (item.name !== lastRenderedItemName) {
+            let summary = productSummary[item.name];
+            let totalReturned = summary.issued - summary.pending; 
+            
+            html += `<tr class="bg-indigo-50 border-y-2 border-indigo-200">
+                <td colspan="5" class="p-3 text-indigo-900 font-extrabold tracking-wide text-[15px]">
+                    <i class="fa-solid fa-boxes-stacked mr-2 text-indigo-500"></i> ${item.name} 
+                    <span class="ml-4 font-semibold text-slate-600 text-sm normal-case">
+                        (Total Issued: <span class="text-blue-600">${summary.issued}</span> | 
+                        Returned: <span class="text-emerald-600">${totalReturned}</span> | 
+                        Pending: <span class="text-red-500">${summary.pending}</span>)
+                    </span>
+                </td>
+            </tr>`;
+            lastRenderedItemName = item.name; 
+        }
+
+        if (item.history && item.history.length > 0) {
+            item.history.forEach(h => {
+                const retD = new Date(h.return_date);
+                const formattedReturnDate = formatDateText(h.return_date); // Return date format
+                let days = Math.max(1, Math.ceil((retD - issueD) / (1000 * 3600 * 24)));
+                
+                let amt = 0; let rateText = "";
+                if (item.name === "Fantti") {
+                    amt = (h.returned_qty / 100) * days * itemRate;
+                    rateText = `₹${itemRate} / 100pcs`;
+                } else {
+                    amt = h.returned_qty * days * itemRate;
+                    rateText = `₹${itemRate}`;
+                }
+                grandTotal += amt;
+
+                html += `<tr class="border-b border-slate-300 bg-emerald-50/30">
+                    <td class="p-3 border-r border-slate-300">
+                        <div class="font-bold text-slate-800 ml-4">${item.name} <span class="font-normal text-slate-500 text-xs">${item.size !== '-' ? '('+item.size+'ft)' : ''}</span> <span class="text-[10px] uppercase font-bold text-emerald-600 bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 rounded ml-1">Returned</span></div>
+                        <div class="text-xs font-medium text-slate-500 mt-1 ml-4">Iss: ${formattedIssueDate} ➔ Ret: ${formattedReturnDate}</div>
+                    </td>
+                    <td class="p-3 border-r border-slate-300 text-center text-emerald-700 font-bold">${h.returned_qty}</td>
+                    <td class="p-3 border-r border-slate-300 text-center font-medium">${days}</td>
+                    <td class="p-3 border-r border-slate-300 text-center text-sm font-medium text-slate-600">${rateText}</td>
+                    <td class="p-3 border-slate-300 text-right font-bold text-slate-800">₹${amt.toFixed(2)}</td>
+                </tr>`;
+            });
+        }
+
+        if (item.pending > 0) {
+            const billD = new Date(manualBillDate);
+            const formattedTillDate = formatDateText(manualBillDate); // Till date format
+            let days = Math.max(1, Math.ceil((billD - issueD) / (1000 * 3600 * 24)));
+            
+            let amt = 0; let rateText = "";
+            if (item.name === "Fantti") {
+                amt = (item.pending / 100) * days * itemRate;
+                rateText = `₹${itemRate} / 100pcs`;
+            } else {
+                amt = item.pending * days * itemRate;
+                rateText = `₹${itemRate}`;
+            }
+            grandTotal += amt;
+
+            html += `<tr class="border-b border-slate-300">
+                <td class="p-3 border-r border-slate-300">
+                    <div class="font-bold text-slate-800 ml-4">${item.name} <span class="font-normal text-slate-500 text-xs">${item.size !== '-' ? '('+item.size+'ft)' : ''}</span> <span class="text-[10px] uppercase font-bold text-red-600 bg-red-100 border border-red-200 px-1.5 py-0.5 rounded ml-1">Pending</span></div>
+                    <div class="text-xs font-medium text-slate-500 mt-1 ml-4">Iss: ${formattedIssueDate} ➔ Till: ${formattedTillDate}</div>
+                </td>
+                <td class="p-3 border-r border-slate-300 text-center text-red-600 font-bold">${item.pending}</td>
+                <td class="p-3 border-r border-slate-300 text-center font-medium">${days}</td>
+                <td class="p-3 border-r border-slate-300 text-center text-sm font-medium text-slate-600">${rateText}</td>
+                <td class="p-3 border-slate-300 text-right font-bold text-slate-800">₹${amt.toFixed(2)}</td>
+            </tr>`;
+        }
+    });
+    document.getElementById('billTableContainer').innerHTML = html + `</tbody></table>`;
+    document.getElementById('grandTotalAmount').innerText = Math.round(grandTotal).toLocaleString('en-IN');
+    receiptCard.classList.remove('hidden');
+}
+
+        // MASTER NEW LOGIC: Triggers phone update, prompts PDF generation on server side, triggers browser stream download, and loads preformatted text on WhatsApp for manual attachment routing.
+        async function sendWhatsAppPDFBill() {
+            const customerId = document.getElementById('billingCustomerSelect').value;
+            const phone = document.getElementById('billCustPhoneInput').value.trim();
+            const customerName = document.getElementById('billCustName').innerText;
+            const billTillDate = formatDateText(document.getElementById('manualBillDate').value);
+            const grandTotal = document.getElementById('grandTotalAmount').innerText;
+
+            if (!phone || phone.length < 10) {
+                return alert("⚠️ Please enter a valid 10-digit phone number to send WhatsApp message!");
+            }
+
+            // 1. Silent backend database phone field sync
+            try {
+                await fetch('/api/update_customer_phone', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ customer_id: customerId, phone: phone })
+                });
+            } catch (error) {
+                console.error("Silent sync failed", error);
+            }
+
+            // 2. Trigger asynchronous PDF Download from Server
+           
+
+            // 3. Open WhatsApp Web/App layout with standard text instructing the drag-and-drop attach protocol
+            let message = `*ANSARI SHUTTERING HOUSE*
+`;
+            message += `_Premium Rent Digital Invoice_
+
+`;
+            message += `*Dear Customer,* ${customerName},
+`;
+            message += `Aapka final rent bill generate karke niche professional *PDF Invoice* attach kar di gayi hai.
+
+`;
+            message += `*Billed Till:* ${billTillDate}
+`;
+            message += `*Total Amount Due: ₹${grandTotal}*
+
+`;
+            message += `Kindly check the attached PDF statement for line-by-line item verification. Thank you for choosing us!
+`;
+            message += `_Contact: 7078811410_`;
+
+            // Give browser 800ms window to register download thread before hijacking focus to WhatsApp tab
+            setTimeout(() => {
+                const whatsappUrl = `https://api.whatsapp.com/send?phone=91${phone}&text=${encodeURIComponent(message)}`;
+                window.open(whatsappUrl, '_blank');
+            }, 800);
+        }
+
+        async function deleteCustomer() {
+            const customerId = document.getElementById('billingCustomerSelect').value;
+            if (!customerId) return;
+            if (confirm("Are you sure you want to completely delete this customer's account?")) {
+                try {
+                    const response = await fetch(`/api/delete_customer/${customerId}`, { method: 'DELETE' });
+                    const result = await response.json();
+                    if (result.status === "success") {
+                        alert("✅ " + result.message);
+                        document.getElementById('billReceiptCard').classList.add('hidden');
+                        document.getElementById('billingCustomerSelect').value = "";
+                        await fetchActiveCustomers();
+                        await fetchAllCustomersForIssue();
+                    } else alert("❌ Error: " + result.message);
+                } catch (error) { alert("Server error!"); }
+            }
+        }
+        // --- DARK MODE LOGIC ---
+function initTheme() {
+    // Check if user previously selected dark mode
+    if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+        updateThemeButton(true);
+    } else {
+        document.documentElement.classList.remove('dark');
+        updateThemeButton(false);
+    }
+}
+
+function toggleTheme() {
+    const isDark = document.documentElement.classList.contains('dark');
+    if (isDark) {
+        document.documentElement.classList.remove('dark');
+        localStorage.theme = 'light';
+        updateThemeButton(false);
+    } else {
+        document.documentElement.classList.add('dark');
+        localStorage.theme = 'dark';
+        updateThemeButton(true);
+    }
+}
+
+function updateThemeButton(isDark) {
+    const btn = document.getElementById('themeToggleBtn');
+    if (isDark) {
+        btn.innerHTML = '<i class="fa-solid fa-sun text-yellow-300"></i> Light';
+    } else {
+        btn.innerHTML = '<i class="fa-solid fa-moon"></i> Dark';
+    }
+}
+
+// Page load hote hi theme check karega
+initTheme();
+function formatDateText(dateStr) {
+    if (!dateStr) return '';
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const parts = dateStr.split('-'); // YYYY-MM-DD ko todega
+    if (parts.length === 3) {
+        return `${parts[2]} ${months[parseInt(parts[1]) - 1]} ${parts[0]}`; // Output: 04 Jun 2026
+    }
+    return dateStr;
+}
+    </script>
+</body>
+</html>
+
